@@ -1,0 +1,20 @@
+# Utilisateurs FTP - TP Linux
+# Fichier de référence pour les comptes FTP à créer
+# Ce fichier est INDICATIF, ne pas mettre de vrais mots de passe en production
+
+# Format : utilisateur:mot_de_passe:répertoire_home
+# Les mots de passe ici sont des exemples pour le TP
+
+ftpuser1:ftp123:/home/ftpuser1
+ftpuser2:ftp456:/home/ftpuser2
+
+# Commandes pour créer ces utilisateurs :
+# sudo useradd -m -s /bin/bash ftpuser1
+# echo "ftpuser1:ftp123" | sudo chpasswd
+# sudo mkdir -p /home/ftpuser1/uploads
+# sudo chown ftpuser1:ftpuser1 /home/ftpuser1/uploads
+
+# sudo useradd -m -s /bin/bash ftpuser2
+# echo "ftpuser2:ftp456" | sudo chpasswd
+# sudo mkdir -p /home/ftpuser2/uploads
+# sudo chown ftpuser2:ftpuser2 /home/ftpuser2/uploads

@@ -1,0 +1,230 @@
+CHECKLIST COMPLÈTE - TP Linux Infrastructure Réseau en Binôme
+=============================================================
+Date : ____________________
+Étudiant A : ____________________
+Étudiant B : ____________________
+=============================================================
+
+PHASE 1 : PLANIFICATION ET SETUP
+=================================
+
+Infrastructure
+[ ] Plan d'adressage IP défini et documenté
+[ ] Rôles répartis entre Étudiant A et B
+[ ] VirtualBox installé sur la machine hôte
+[ ] Réseau Host-Only (vboxnet0) créé : 192.168.56.0/24
+[ ] ISO Debian/Ubuntu téléchargé
+
+Machines Virtuelles
+[ ] vm-bastion créée (RAM: ___Mo, Disque: ___Go)
+[ ] vm-services-a créée (RAM: ___Mo, Disque: ___Go)
+[ ] vm-web1 créée (RAM: ___Mo, Disque: ___Go)
+[ ] vm-web2 créée (RAM: ___Mo, Disque: ___Go)
+[ ] vm-lb créée (RAM: ___Mo, Disque: ___Go)
+
+OS et Réseau
+[ ] Debian/Ubuntu installé sur toutes les VMs
+[ ] vm-bastion IP : 192.168.56.5 (ou autre : _______)
+[ ] vm-services-a IP : 192.168.56.10 (ou autre : _______)
+[ ] vm-web1 IP : 192.168.56.30 (ou autre : _______)
+[ ] vm-web2 IP : 192.168.56.31 (ou autre : _______)
+[ ] vm-lb IP : 192.168.56.40 (ou autre : _______)
+[ ] Ping entre toutes les VMs fonctionnel
+[ ] SSH accessible sur toutes les VMs
+[ ] Accès Internet (apt update) sur toutes les VMs
+
+=============================================================
+PHASE 2 : ÉTUDIANT A - BASTION SSH
+=============================================================
+
+Installation
+[ ] openssh-server installé sur vm-bastion
+[ ] fail2ban installé
+[ ] SSH démarré et activé au démarrage
+
+Clés SSH
+[ ] Paire de clés RSA 4096 bits générée (machine hôte)
+[ ] Clé publique déployée dans ~/.ssh/authorized_keys
+[ ] Permissions .ssh : 700
+[ ] Permissions authorized_keys : 600
+
+Configuration sshd_config
+[ ] PasswordAuthentication=no
+[ ] PubkeyAuthentication=yes
+[ ] PermitRootLogin=no
+[ ] MaxAuthTries=3
+[ ] X11Forwarding=no
+[ ] Syntaxe validée : sudo sshd -t
+[ ] SSH redémarré après modification
+
+Tests SSH
+[ ] Connexion SSH par clé réussie
+[ ] Connexion SSH par mot de passe refusée
+[ ] Jump SSH vers vm-services-a fonctionnel
+[ ] Logs auth.log montrent les connexions acceptées
+
+=============================================================
+PHASE 3 : ÉTUDIANT A - DNS
+=============================================================
+
+Installation BIND9
+[ ] bind9 installé sur vm-services-a
+[ ] bind9utils et dnsutils installés
+[ ] BIND9 démarré et activé au démarrage
+
+Configuration
+[ ] named.conf.options configuré (listen-on, forwarders)
+[ ] named.conf.local configuré (zones déclarées)
+[ ] Répertoire /etc/bind/zones créé
+
+Zone directe tp.local
+[ ] Fichier /etc/bind/zones/db.tp.local créé
+[ ] Enregistrement SOA présent
+[ ] Enregistrement NS présent
+[ ] dns.tp.local → 192.168.56.10
+[ ] bastion.tp.local → 192.168.56.5
+[ ] ftp.tp.local → 192.168.56.10
+[ ] web1.tp.local → 192.168.56.30
+[ ] web2.tp.local → 192.168.56.31
+[ ] www.tp.local → 192.168.56.40
+[ ] Enregistrement MX présent
+[ ] named-checkzone sans erreur
+
+Zone inverse
+[ ] Fichier /etc/bind/zones/db.56.168.192 créé
+[ ] Enregistrements PTR présents
+[ ] named-checkzone inverse sans erreur
+
+Tests DNS
+[ ] dig @192.168.56.10 web1.tp.local → 192.168.56.30 ✓
+[ ] dig @192.168.56.10 www.tp.local → 192.168.56.40 ✓
+[ ] dig @192.168.56.10 bastion.tp.local → 192.168.56.5 ✓
+[ ] dig @192.168.56.10 -x 192.168.56.30 → web1.tp.local ✓
+[ ] dig @192.168.56.10 tp.local MX → mail.tp.local ✓
+[ ] dig @192.168.56.10 google.com (forwarder) ✓
+
+=============================================================
+PHASE 4 : ÉTUDIANT A - FTP
+=============================================================
+
+Installation vsftpd
+[ ] vsftpd installé sur vm-services-a
+[ ] vsftpd démarré et activé au démarrage
+
+Configuration
+[ ] anonymous_enable=NO
+[ ] local_enable=YES
+[ ] write_enable=YES
+[ ] chroot_local_user=YES
+[ ] allow_writeable_chroot=YES
+[ ] pasv_enable=YES
+[ ] Bannière configurée
+
+Utilisateurs
+[ ] ftpuser1 créé avec mot de passe
+[ ] ftpuser2 créé avec mot de passe
+[ ] Répertoire /home/ftpuser1/uploads créé
+[ ] Répertoire /home/ftpuser2/uploads créé
+[ ] Permissions répertoires correctes
+
+Tests FTP
+[ ] Connexion ftpuser1 réussie
+[ ] Upload d'un fichier réussi
+[ ] Download d'un fichier réussi
+[ ] Connexion anonyme refusée
+[ ] Logs /var/log/vsftpd.log vérifiés
+
+=============================================================
+PHASE 5 : ÉTUDIANT B - SERVEURS WEB
+=============================================================
+
+Apache2 (vm-web1)
+[ ] apache2 installé
+[ ] Port changé de 80 à 8080
+[ ] Apache démarré sur le port 8080
+[ ] Page HTML "Serveur Web 1 - Apache" créée
+[ ] curl http://192.168.56.30:8080 → code 200
+[ ] En-tête Server: Apache vérifié
+[ ] Logs Apache vérifiés
+
+Nginx Web (vm-web2)
+[ ] nginx installé
+[ ] Port changé de 80 à 8081
+[ ] Nginx démarré sur le port 8081
+[ ] Page HTML "Serveur Web 2 - Nginx" créée
+[ ] curl http://192.168.56.31:8081 → code 200
+[ ] En-tête Server: nginx vérifié
+[ ] Logs Nginx vérifiés
+
+=============================================================
+PHASE 6 : ÉTUDIANT B - LOAD BALANCER
+=============================================================
+
+Installation Nginx LB (vm-lb)
+[ ] nginx installé sur vm-lb
+[ ] Site par défaut désactivé
+[ ] Configuration /etc/nginx/conf.d/load_balancer.conf créée
+
+Configuration
+[ ] upstream web_backends défini
+[ ] Backend 192.168.56.30:8080 configuré
+[ ] Backend 192.168.56.31:8081 configuré
+[ ] Nginx écoute sur le port 80
+[ ] proxy_set_header configurés
+[ ] nginx -t sans erreur
+
+Tests Load Balancer
+[ ] curl http://192.168.56.40 → code 200
+[ ] 10 requêtes : Serveur 1 et 2 alternent (round-robin)
+[ ] Test HA : arrêt web1, web2 continue → OK
+[ ] Test HA : arrêt web2, web1 continue → OK
+[ ] Logs lb_access.log vérifiés
+[ ] Logs lb_error.log sans erreur
+
+=============================================================
+PHASE 7 : TESTS D'INTÉGRATION
+=============================================================
+
+Flux complets
+[ ] DNS configuré sur vm-bastion (nameserver 192.168.56.10)
+[ ] dig www.tp.local → 192.168.56.40
+[ ] curl http://www.tp.local → répond via le LB
+[ ] ssh bastion → SSH par clé
+[ ] ssh services-a (via jump) → fonctionne
+[ ] ftp 192.168.56.10 → connexion OK
+[ ] Scripts de test exécutés (tests/)
+  [ ] ./tests/test_bastion.sh → tous PASS
+  [ ] ./tests/test_dns.sh → tous PASS
+  [ ] ./tests/test_web.sh → tous PASS
+  [ ] ./tests/test_ftp.sh → tous PASS
+
+=============================================================
+PHASE 8 : RAPPORT
+=============================================================
+
+[ ] TEMPLATE_RAPPORT.md rempli
+[ ] Schéma réseau inclus (avec IPs réelles)
+[ ] Tableau VMs rempli
+[ ] Fichiers de config importants copiés dans le rapport
+[ ] Tests documentés (sorties des commandes)
+[ ] Analyse de chaque service rédigée
+[ ] Difficultés rencontrées documentées
+[ ] Propositions d'amélioration rédigées
+[ ] Conclusion rédigée
+[ ] Rapport relu par les deux étudiants
+[ ] Rapport remis à l'enseignant
+
+=============================================================
+SCORE FINAL
+=============================================================
+
+Phase 1 (Setup)       : __ / 10
+Phase 2 (Bastion SSH) : __ / 20
+Phase 3 (DNS)         : __ / 20
+Phase 4 (FTP)         : __ / 10
+Phase 5 (Web)         : __ / 15
+Phase 6 (LB)          : __ / 15
+Phase 7 (Tests)       : __ / 5
+Phase 8 (Rapport)     : __ / 5
+
+TOTAL : __ / 100
