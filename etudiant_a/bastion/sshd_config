@@ -1,0 +1,98 @@
+# Configuration SSH Bastion - TP Linux
+# Fichier : /etc/ssh/sshd_config
+# Copier ce fichier sur vm-bastion : sudo cp sshd_config /etc/ssh/sshd_config
+
+# ============================================================
+# PARAMÈTRES RÉSEAU
+# ============================================================
+
+# Port d'écoute SSH
+Port 22
+
+# Protocole SSH (version 2 uniquement)
+Protocol 2
+
+# Familles d'adresses (inet = IPv4 seulement)
+AddressFamily inet
+
+# ============================================================
+# AUTHENTIFICATION
+# ============================================================
+
+# Interdire la connexion root directe
+PermitRootLogin no
+
+# Nombre maximum de tentatives d'authentification
+MaxAuthTries 3
+
+# Nombre maximum de sessions simultanées par connexion
+MaxSessions 10
+
+# Authentification par clé publique (ACTIVÉE)
+PubkeyAuthentication yes
+
+# Fichier des clés autorisées
+AuthorizedKeysFile .ssh/authorized_keys
+
+# Authentification par mot de passe (DÉSACTIVÉE - SÉCURITÉ)
+PasswordAuthentication no
+
+# Challenge-Response (DÉSACTIVÉ)
+ChallengeResponseAuthentication no
+
+# PAM (nécessaire pour certaines fonctionnalités)
+UsePAM yes
+
+# ============================================================
+# FONCTIONNALITÉS RÉSEAU
+# ============================================================
+
+# Autoriser le forwarding TCP (nécessaire pour Jump Host)
+AllowTcpForwarding yes
+
+# Ne pas autoriser les ports à être ouverts sur toutes les IPs
+GatewayPorts no
+
+# Désactiver le forwarding X11 (GUI)
+X11Forwarding no
+
+# ============================================================
+# INTERFACE UTILISATEUR
+# ============================================================
+
+# Afficher le message du jour
+PrintMotd no
+
+# ============================================================
+# SÉCURITÉ ET TIMEOUTS
+# ============================================================
+
+# Envoyer des paquets keepalive toutes les 5 minutes
+ClientAliveInterval 300
+
+# Déconnecter après 2 tentatives sans réponse
+ClientAliveCountMax 2
+
+# ============================================================
+# LOGS
+# ============================================================
+
+# Facilité syslog
+SyslogFacility AUTH
+
+# Niveau de log (INFO pour la production, VERBOSE pour debug)
+LogLevel INFO
+
+# ============================================================
+# BANNIÈRE ET MESSAGES
+# ============================================================
+
+# Fichier de bannière affiché avant l'authentification
+Banner /etc/ssh/banner.txt
+
+# ============================================================
+# SOUS-SYSTÈMES
+# ============================================================
+
+# SFTP (transfert de fichiers sécurisé)
+Subsystem sftp /usr/lib/openssh/sftp-server

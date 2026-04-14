@@ -1,0 +1,55 @@
+; Zone DNS directe : tp.local
+; Fichier : /etc/bind/zones/db.tp.local
+; Serveur DNS : vm-services-a (192.168.56.10)
+
+$TTL    604800
+
+; SOA (Start of Authority)
+; Format : @ IN SOA nameserver. admin-email. (serial refresh retry expire negative-ttl)
+@       IN  SOA dns.tp.local. admin.tp.local. (
+                2024010101      ; Serial  (YYYYMMDDNN - incrémenter à chaque modif !)
+                604800          ; Refresh (7 jours)
+                86400           ; Retry   (1 jour)
+                2419200         ; Expire  (28 jours)
+                604800 )        ; Negative Cache TTL (7 jours)
+
+; ============================================================
+; SERVEURS DE NOMS (NS Records)
+; ============================================================
+@               IN  NS      dns.tp.local.
+
+; ============================================================
+; ENREGISTREMENTS A (Nom → IPv4)
+; ============================================================
+
+; Serveur DNS lui-même
+dns             IN  A       192.168.56.10
+
+; Bastion SSH
+bastion         IN  A       192.168.56.5
+
+; Services (FTP sur le même serveur que DNS)
+ftp             IN  A       192.168.56.10
+
+; Serveurs Web backends
+web1            IN  A       192.168.56.30
+web2            IN  A       192.168.56.31
+
+; Load Balancer (frontend public interne)
+www             IN  A       192.168.56.40
+lb              IN  A       192.168.56.40
+
+; Serveur mail fictif (pour l'exercice)
+mail            IN  A       192.168.56.10
+
+; ============================================================
+; ENREGISTREMENT MX (Mail eXchanger)
+; ============================================================
+@               IN  MX  10  mail.tp.local.
+
+; ============================================================
+; ALIAS CNAME
+; ============================================================
+webserver1      IN  CNAME   web1.tp.local.
+webserver2      IN  CNAME   web2.tp.local.
+loadbalancer    IN  CNAME   lb.tp.local.
